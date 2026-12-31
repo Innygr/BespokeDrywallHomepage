@@ -1,3 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <title>Bespoke Drywalling</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bespoke Drywalling</title>
+<meta name="description" content="Drywall hanging, taping, finishing and repairs. Tell us about the room and get a quote.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paint:#1e5945;
+  --board:#c6cbc8;
+  --mud:#f5f7f5;
+  --page:#e6eae7;
+  --ink:#1c2b2a;
+  --soft:#4a5856;
+  --todo:#ffd84a;
+  --gut:clamp(1.25rem,5vw,4.5rem);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1.0625rem/1.6 Archivo,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+h2{font-size:clamp(1.8rem,4vw,2.75rem);line-height:1.08;font-weight:700;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.todo{background:var(--todo);color:#1c1c1c;padding:.05em .4em;font-weight:600}
+.btn{display:inline-block;border:2px solid var(--paint);background:var(--paint);color:#fff;font:600 1.0625rem/1.2 Archivo,Arial,sans-serif;padding:.9rem 1.4rem;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--ink);border-color:var(--ink)}
+.btn.plain{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.plain:hover{background:var(--ink);color:#fff}
+
+/* draft bar: disappears when draft is set to false */
+.draft{background:var(--todo);color:#1c1c1c;padding:.7rem var(--gut);font-size:.95rem;line-height:1.45}
+[hidden]{display:none!important}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem var(--gut)}
+.name{font-weight:800;font-stretch:118%;font-size:1.2rem;letter-spacing:-.02em;text-decoration:none}
+.top nav{display:flex;gap:1.6rem;font-weight:500}
+.top nav a{text-decoration:none;padding:.4rem 0}
+.top nav a:hover{text-decoration:underline;text-underline-offset:.3em}
+
+/* the wall */
+.wall{--x:66;--half:32px;--edge:calc(var(--half) + (100% - 2*var(--half))*var(--x)/100);
+  position:relative;height:clamp(25rem,66vh,40rem);overflow:hidden;background:#8d7a5f}
+.layer{position:absolute;inset:0}
+.layer svg{position:absolute;inset:0;width:100%;height:100%}
+.boarded{clip-path:inset(0 calc(100% - var(--edge) - 27%) 0 0)}
+.painted{background:var(--paint);clip-path:inset(0 calc(100% - var(--edge)) 0 0)}
+.done .painted{clip-path:none}
+.say{position:absolute;left:var(--gut);top:9%;width:min(88%,62rem);
+  font-size:clamp(3rem,10.4vw,8.6rem);line-height:.94;font-weight:800;font-stretch:108%;letter-spacing:-.04em}
+.painted .say{color:#fff}
+.boarded .say{color:transparent;-webkit-text-stroke:2px #38504c}
+.knife{position:absolute;top:0;bottom:0;left:var(--edge);width:12px;margin-left:-6px;pointer-events:none;
+  background:linear-gradient(90deg,#eef1f1,#a9b2b3 45%,#75807f)}
+.knife i{position:absolute;bottom:14px;left:50%;width:64px;height:64px;transform:translateX(-50%);background:var(--ink);border-radius:50%}
+.knife i::before,.knife i::after{content:"";position:absolute;top:50%;width:11px;height:11px;border:solid #fff;border-width:3px 0 0 3px}
+.knife i::before{left:16px;transform:translateY(-50%) rotate(-45deg)}
+.knife i::after{right:16px;transform:translateY(-50%) rotate(135deg)}
+.wall input{position:absolute;left:0;right:0;bottom:14px;width:100%;height:64px;margin:0;opacity:0;cursor:grab;touch-action:pan-y}
+.wall input:active{cursor:grabbing}
+.wall input:focus-visible + .knife i{outline:4px solid #fff;box-shadow:0 0 0 7px var(--ink)}
+
+.under{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2rem 3rem;align-items:start;padding:2rem var(--gut) 0}
+.under p{font-size:1.25rem;line-height:1.5;max-width:38ch}
+.acts{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.4rem}
+.paints{border:0;margin:0;padding:0}
+.paints legend{padding:0;margin-bottom:.6rem;color:var(--soft)}
+.paints div{display:flex;gap:.7rem}
+.paints label{position:relative;width:48px;height:48px;cursor:pointer}
+.paints input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.paints span{display:block;width:100%;height:100%;background:var(--c)}
+.paints input:checked + span{box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--ink)}
+.paints input:focus-visible + span{outline:3px solid var(--ink);outline-offset:8px}
+
+section{padding:clamp(4rem,9vw,7.5rem) var(--gut) 0}
+.lead{margin-top:.9rem;max-width:56ch;color:var(--soft)}
+
+.jobs{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4rem clamp(2rem,6vw,6rem);margin-top:2.6rem;max-width:72rem}
+.jobs h3{font-size:1.4rem;line-height:1.2;font-weight:700}
+.jobs p{margin-top:.4rem;max-width:44ch;color:var(--soft)}
+
+/* finish levels */
+.levels{list-style:none;margin-top:2.6rem;display:grid;gap:.6rem}
+.levels li{display:grid;grid-template-columns:minmax(7rem,24%) 6.5rem minmax(0,1fr) minmax(0,1fr);gap:1.6rem;align-items:center;min-height:6.75rem;padding-right:1.6rem;background:var(--mud)}
+.levels svg{width:100%;height:100%;min-height:6.75rem;display:block}
+.levels h3{font-size:1.15rem;font-weight:700}
+.levels .use{color:var(--soft)}
+
+.photos{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.8rem;margin-top:2.4rem}
+.photos figure{margin:0}
+.photos img{display:block;width:100%;height:20rem;object-fit:cover}
+.photos .slot{height:20rem;display:grid;place-items:center;text-align:center;padding:1rem;border:2px dashed var(--soft)}
+.photos figcaption{margin-top:.4rem;color:var(--soft)}
+
+/* contact */
+.ask{margin-top:clamp(4rem,9vw,7.5rem);background:var(--paint);color:#fff;padding:clamp(3.5rem,8vw,6.5rem) var(--gut);
+  display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:3rem clamp(2rem,7vw,7rem)}
+.ask .lead{color:#fff}
+.reach{list-style:none;margin-top:2rem;font-size:1.3rem;font-weight:600;line-height:1.9;overflow-wrap:anywhere}
+.ask form{display:grid;gap:1.1rem}
+.ask label{display:grid;gap:.35rem;font-weight:600}
+.ask input,.ask select,.ask textarea{width:100%;font:400 1.0625rem/1.4 Archivo,Arial,sans-serif;color:var(--ink);background:var(--mud);border:0;border-radius:0;padding:.85rem .9rem}
+.ask textarea{min-height:8rem;resize:vertical}
+.ask .btn{justify-self:start;background:var(--mud);color:var(--ink);border-color:var(--mud)}
+.ask .btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.ask :focus-visible{outline-color:#fff}
+.status:empty{display:none}
+footer{padding:1.8rem var(--gut);color:var(--soft)}
+
+@media (max-width:760px){
+  .top nav a:not(:last-child){display:none}
+  .under,.ask,.jobs{grid-template-columns:minmax(0,1fr)}
+  .say{font-size:clamp(2.6rem,14.5vw,6rem);width:92%}
+  .boarded .say{-webkit-text-stroke-width:1.5px}
+  .wall{height:26rem}
+  .levels li{grid-template-columns:5.5rem minmax(0,1fr);gap:.2rem 1.1rem;padding-right:1rem}
+  .levels svg{grid-row:1/4}
+  .levels h3{padding-top:.9rem}
+  .levels .use{padding-bottom:.9rem}
+  .photos{grid-template-columns:1fr 1fr}
+  .photos figure:first-child{grid-column:1/-1}
+  .photos img,.photos .slot{height:13rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
+<body>
+
+<div class="draft" id="draft" hidden></div>
+
+<header class="top">
+  <a class="name" href="#top">Bespoke Drywalling</a>
+  <nav aria-label="Main">
+    <a href="#services">Services</a>
+    <a href="#finishes">Finishes</a>
+    <a href="#work">Work</a>
+    <a href="#quote">Get a quote</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="wall" id="wall">
+    <!-- bare framing: studs 16 inches apart, 100 units to the foot -->
+    <div class="layer" aria-hidden="true">
+      <svg viewBox="0 0 2400 800" preserveAspectRatio="xMinYMid slice">
+        <defs><pattern id="studs" width="133.33" height="800" patternUnits="userSpaceOnUse">
+          <rect width="133.33" height="800" fill="#5d5546"/><rect width="14" height="800" fill="#3f392e"/>
+          <rect x="48" width="37" height="800" fill="#d3b386"/><rect x="48" width="7" height="800" fill="#e4c99f"/><rect x="66" width="2" height="800" fill="#bd9c6e"/>
+        </pattern></defs>
+        <rect width="2400" height="800" fill="url(#studs)"/>
+        <rect width="2400" height="28" fill="#dcbf94"/><rect y="28" width="2400" height="5" fill="#3f392e"/><rect y="772" width="2400" height="28" fill="#c9a877"/>
+      </svg>
+    </div>
+    <!-- hung and taped -->
+    <div class="layer boarded" aria-hidden="true">
+      <svg viewBox="0 0 2400 800" preserveAspectRatio="xMinYMid slice">
+        <defs><pattern id="dabs" width="133.33" height="133.33" patternUnits="userSpaceOnUse">
+          <ellipse cx="66" cy="66" rx="15" ry="11" fill="#f5f7f5"/><circle cx="66" cy="66" r="2.6" fill="#aab1ae"/>
+        </pattern></defs>
+        <rect width="2400" height="800" fill="#c6cbc8"/>
+        <rect width="2400" height="800" fill="url(#dabs)"/>
+        <g fill="#f5f7f5">
+          <path d="M0 366 Q300 358 620 367 T1240 364 T1860 368 T2400 363 V437 Q2100 443 1800 435 T1200 438 T600 434 T0 438Z"/>
+          <path d="M760 0 H842 Q848 190 840 370 H762 Q755 180 760 0Z"/><path d="M1560 0 H1642 Q1636 180 1641 370 H1562 Q1566 200 1560 0Z"/>
+          <path d="M362 430 H440 Q446 600 439 800 H361 Q356 620 362 430Z"/><path d="M1161 430 H1240 Q1236 620 1241 800 H1160 Q1166 610 1161 430Z"/>
+          <path d="M1961 430 H2040 V800 H1960Z"/>
+        </g>
+        <g fill="#e2dfd2"><rect y="391" width="2400" height="18"/><rect x="792" width="17" height="391"/><rect x="1592" width="17" height="391"/><rect x="392" y="409" width="17" height="391"/><rect x="1192" y="409" width="17" height="391"/><rect x="1992" y="409" width="17" height="391"/></g>
+      </svg>
+      <div class="say">Drywall you&rsquo;ll never notice</div>
+    </div>
+    <!-- finished and painted -->
+    <div class="layer painted"><h1 class="say">Drywall you&rsquo;ll never notice</h1></div>
+    <input id="slide" type="range" min="0" max="100" step="any" value="66" aria-label="Drag to finish the wall">
+    <div class="knife" aria-hidden="true"><i></i></div>
+  </div>
+
+  <div class="under">
+    <div>
+      <p>Hanging, taping, finishing and repairs, sanded flat and left ready for paint. Drag the knife to finish the wall.</p>
+      <div class="acts"><a class="btn" href="#quote">Get a quote</a><a class="btn plain" data-phone-btn hidden></a></div>
+    </div>
+    <fieldset class="paints"><legend>Pick a paint colour</legend><div>
+      <label style="--c:#1e5945"><input type="radio" name="paint" value="#1e5945" aria-label="Green" checked><span></span></label>
+      <label style="--c:#264b94"><input type="radio" name="paint" value="#264b94" aria-label="Blue"><span></span></label>
+      <label style="--c:#8d3427"><input type="radio" name="paint" value="#8d3427" aria-label="Brick red"><span></span></label>
+      <label style="--c:#5a3768"><input type="radio" name="paint" value="#5a3768" aria-label="Plum"><span></span></label>
+    </div></fieldset>
+  </div>
+
+  <section id="services">
+    <h2>What we do</h2>
+    <ul class="jobs">
+      <li><h3>Hanging board</h3><p>Walls and ceilings in new builds, additions, basements and garages.</p></li>
+      <li><h3>Taping and mudding</h3><p>Joints, corners and screw heads filled, feathered out and sanded.</p></li>
+      <li><h3>Repairs and patches</h3><p>Holes, cracks, popped screws and water damage, blended into the wall around them.</p></li>
+      <li><h3>Ceilings and texture</h3><p>Smooth ceilings, or texture matched to what you already have.</p></li>
+    </ul>
+  </section>
+
+  <section id="finishes">
+    <h2>How smooth does it need to be?</h2>
+    <p class="lead">Drywall is finished in levels, from 0 (bare board) to 5. Glossy paint and strong side light show every flaw, so those walls need more work. Not sure? Tell us about the room and we&rsquo;ll suggest one.</p>
+    <ol class="levels">
+      <li><svg viewBox="0 0 240 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="240" height="108" fill="#c6cbc8"/><rect y="42" width="240" height="24" fill="#eef0ec"/><rect y="49" width="240" height="10" fill="#d5d0bd"/><g fill="#6f7a77"><circle cx="50" cy="20" r="3"/><circle cx="190" cy="20" r="3"/><circle cx="50" cy="90" r="3"/><circle cx="190" cy="90" r="3"/></g></svg>
+        <h3>Level 1</h3><p>Tape set in joint compound.</p><p class="use">Hidden areas, like above a dropped ceiling</p></li>
+      <li><svg viewBox="0 0 240 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="240" height="108" fill="#c6cbc8"/><rect y="36" width="240" height="36" fill="#eef0ec"/><rect y="49" width="240" height="10" fill="#e2dfd2"/><g fill="#eef0ec"><ellipse cx="50" cy="16" rx="10" ry="7"/><ellipse cx="190" cy="16" rx="10" ry="7"/><ellipse cx="50" cy="92" rx="10" ry="7"/><ellipse cx="190" cy="92" rx="10" ry="7"/></g></svg>
+        <h3>Level 2</h3><p>A coat over the tape and screws.</p><p class="use">Garages, storage, behind tile</p></li>
+      <li><svg viewBox="0 0 240 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="240" height="108" fill="#c6cbc8"/><rect y="29" width="240" height="50" fill="#eff1ee"/><g fill="#eff1ee"><ellipse cx="50" cy="13" rx="15" ry="10"/><ellipse cx="190" cy="13" rx="15" ry="10"/><ellipse cx="50" cy="95" rx="15" ry="10"/><ellipse cx="190" cy="95" rx="15" ry="10"/></g></svg>
+        <h3>Level 3</h3><p>Another coat, spread wider.</p><p class="use">Walls getting a heavy texture</p></li>
+      <li><svg viewBox="0 0 240 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="240" height="108" fill="#c6cbc8"/><rect y="19" width="240" height="70" fill="#f1f3f0"/><g fill="#f1f3f0"><ellipse cx="50" cy="8" rx="22" ry="15"/><ellipse cx="190" cy="8" rx="22" ry="15"/><ellipse cx="50" cy="100" rx="22" ry="15"/><ellipse cx="190" cy="100" rx="22" ry="15"/></g></svg>
+        <h3>Level 4</h3><p>A third coat on the joints, sanded.</p><p class="use">Flat paint, light texture or wallpaper</p></li>
+      <li><svg viewBox="0 0 240 108" preserveAspectRatio="none" aria-hidden="true"><rect width="240" height="108" style="fill:var(--paint)"/></svg>
+        <h3>Level 5</h3><p>A thin skim coat over the whole wall.</p><p class="use">Glossy or dark paint, big windows, side light</p></li>
+    </ol>
+  </section>
+
+  <section id="work">
+    <h2>Recent work</h2>
+    <div class="photos" id="photos"></div>
+  </section>
+
+  <div class="ask" id="quote">
+    <div>
+      <h2>Tell us about the room</h2>
+      <p class="lead">Rough sizes are fine. If something&rsquo;s damaged, say what happened and attach a photo to the email.</p>
+      <ul class="reach"><li id="phone"></li><li id="email"></li><li id="area"></li></ul>
+    </div>
+    <form id="form">
+      <label>Your name<input name="who" autocomplete="name" required></label>
+      <label>What do you need?<select name="job"><option>New drywall</option><option>Taping and finishing</option><option>A repair or patch</option><option>Ceiling or texture</option><option>Something else</option></select></label>
+      <label>Where is it?<input name="where" autocomplete="address-level2" placeholder="Town or neighbourhood"></label>
+      <label>The details<textarea name="details" required placeholder="Room size, how many walls, when you need it"></textarea></label>
+      <button class="btn">Write the email</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </div>
+</main>
+
+<footer>&copy; <span id="year"></span> Bespoke Drywalling</footer>
+
+<script>
+/* ============ EDIT THIS PART ============ */
+const SITE = {
+  draft: true,   // set to false when everything below is real; hides the yellow notes
+  phone: "",     // e.g. "604-555-0123"
+  email: "",     // quote requests are addressed here
+  area:  "the Fraser Valley",
+  photos: [      // e.g. { src: "photos/basement.jpg", caption: "Basement, Mission" }
+  ]
+};
+/* ======================================== */
+
+const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+
+function contact(id, value, href, text, missing){
+  const li = $(id);
+  if (value) {
+    const el = document.createElement(href ? "a" : "span");
+    if (href) el.href = href;
+    el.textContent = text;
+    li.append(el);
+  } else if (SITE.draft) {
+    li.innerHTML = '<span class="todo"></span>';
+    li.firstChild.textContent = missing;
+  } else li.hidden = true;
+}
+const tel = "tel:" + SITE.phone.replace(/[^\d+]/g, "");
+contact("phone", SITE.phone, tel, SITE.phone, "Add phone number");
+contact("email", SITE.email, "mailto:" + SITE.email, SITE.email, "Add email");
+contact("area", SITE.area, "", "Serving " + SITE.area, "Add service area");
+if (SITE.phone) {
+  const b = document.querySelector("[data-phone-btn]");
+  b.hidden = false; b.href = tel; b.textContent = "Call " + SITE.phone;
+}
+
+if (SITE.photos.length) {
+  for (const p of SITE.photos) {
+    const f = document.createElement("figure"), img = new Image(), c = document.createElement("figcaption");
+    img.src = p.src; img.alt = p.caption || "Finished drywall job"; img.loading = "lazy";
+    c.textContent = p.caption || "";
+    f.append(img, c); $("photos").append(f);
+  }
+} else if (SITE.draft) {
+  $("photos").innerHTML = '<figure class="slot"><span class="todo">Add job photo</span></figure>'.repeat(3);
+} else {
+  $("work").hidden = true;
+  document.querySelector('nav a[href="#work"]').hidden = true;
+}
+
+if (SITE.draft) {
+  $("draft").hidden = false;
+  $("draft").textContent = "Draft. Before this goes live: fill in the yellow spots and check the services list is right.";
+}
+
+/* the wall */
+const wall = $("wall"), slide = $("slide");
+const setWall = v => {
+  slide.value = v;
+  wall.style.setProperty("--x", v);
+  wall.classList.toggle("done", v > 99);
+};
+let touched = false;
+slide.addEventListener("input", () => { touched = true; setWall(+slide.value); });
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const t0 = performance.now(), end = 66;
+  setWall(4);
+  requestAnimationFrame(function step(t){
+    if (touched) return;
+    const k = Math.min(1, Math.max(0, (t - t0 - 250) / 1500));
+    setWall(4 + (end - 4) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  });
+}
+document.querySelectorAll("[name=paint]").forEach(r => r.addEventListener("change", () =>
+  document.documentElement.style.setProperty("--paint", r.value)));
+
+/* quote form: opens the visitor's email app with the message filled in */
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!SITE.email) {
+    $("status").textContent = SITE.phone ? "Please call " + SITE.phone + " for a quote." : "Add an email address in the settings to turn this form on.";
+    return;
+  }
+  const d = new FormData(e.target);
+  const body = `Name: ${d.get("who")}\nJob: ${d.get("job")}\nWhere: ${d.get("where")}\n\n${d.get("details")}`;
+  location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Quote: " + d.get("job"))}&body=${encodeURIComponent(body)}`;
+  $("status").textContent = "Your email app should open with this filled in. If it doesn't, write to " + SITE.email + ".";
+});
+</script>
+</body>
+</html>
